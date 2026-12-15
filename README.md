@@ -11,7 +11,7 @@ It is structured both as a reusable Go library that can be integrated into other
 ## Features
 
 - **Telemetry Queries:** Fetch battery charge percentage, current operating voltage, and charging status (wired vs. wireless).
-- **Deduplication:** Merges multiple HID interface/endpoint paths into single logical devices.
+- **Deduplication:** Skips repeated HID paths, so each path is listed once. A device that exposes several matching interface nodes (e.g. both `0xFF02` and `0xFF04`) is listed once per node.
 - **JSON Outputs:** Native structured JSON output formats for seamless scripting and dashboard integration.
 - **Highly Modular:** Centralized device registry for easy support expansion of additional models.
 - **Subcommand Aliases:** Fast, intuitive CLI commands powered by Cobra (e.g. `atk-tool battery`).
