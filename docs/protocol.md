@@ -22,7 +22,7 @@ The 17-byte transmission packet sent to the device is organized as follows:
 | Byte Index | Field Name | Description | Value / Details |
 |---|---|---|---|
 | **0** | Report ID | ID designating the HID output report | `0x08` (Default) |
-| **1** | Opcode | Subcommand identifying the target operation | `0x04` ([CmdQueryBattery](file:///home/mechsoull/Projects/atk-tool/protocol.go#L11)) |
+| **1** | Opcode | Subcommand identifying the target operation | `0x04` ([CmdQueryBattery](../protocol.go#L11)) |
 | **2 - 15** | Payload Body | Command-specific parameter bytes | Padded with `0x00` |
 | **16** | Checksum | CRC/Validation byte | Computed validation sum |
 

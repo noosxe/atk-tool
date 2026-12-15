@@ -8,17 +8,17 @@ This document is designed to help LLM coding agents and developers quickly under
 
 The project structure is minimal and structured logically:
 
-- [README.md](file:///home/mechsoull/Projects/atk-tool/README.md): High-level user documentation, udev rules setup, CLI usage examples, and library quick-start.
-- [docs/design.md](file:///home/mechsoull/Projects/atk-tool/docs/design.md): Deep-dive design document outlining library, CLI, and registry design principles.
-- [docs/protocol.md](file:///home/mechsoull/Projects/atk-tool/docs/protocol.md): Low-level hardware communication packet structures, opcodes, checksum formulas, and parsing specs.
-- [atk.go](file:///home/mechsoull/Projects/atk-tool/atk.go): Wrapper for initializing and exiting the underlying HID library.
-- [discovery.go](file:///home/mechsoull/Projects/atk-tool/discovery.go): Code for scanning/enumerating connected USB HID devices and opening connections.
-- [device.go](file:///home/mechsoull/Projects/atk-tool/device.go): Models for device details, battery telemetry data, and methods to write/read raw HID packets.
-- [registry.go](file:///home/mechsoull/Projects/atk-tool/registry.go): Central registry definition for supported ATK devices and match logic.
-- [protocol.go](file:///home/mechsoull/Projects/atk-tool/protocol.go): Constants and payload builders (e.g., checksum finalization).
-- [protocol_test.go](file:///home/mechsoull/Projects/atk-tool/protocol_test.go): Verification of protocol payload checksum building logic.
-- [cmd/atk-tool/main.go](file:///home/mechsoull/Projects/atk-tool/cmd/atk-tool/main.go): The entry point for the CLI tool (built using Cobra).
-- [go.mod](file:///home/mechsoull/Projects/atk-tool/go.mod): Go module definition (requires Go 1.26.3+ and `go-hid`).
+- [README.md](README.md): High-level user documentation, udev rules setup, CLI usage examples, and library quick-start.
+- [docs/design.md](docs/design.md): Deep-dive design document outlining library, CLI, and registry design principles.
+- [docs/protocol.md](docs/protocol.md): Low-level hardware communication packet structures, opcodes, checksum formulas, and parsing specs.
+- [atk.go](atk.go): Wrapper for initializing and exiting the underlying HID library.
+- [discovery.go](discovery.go): Code for scanning/enumerating connected USB HID devices and opening connections.
+- [device.go](device.go): Models for device details, battery telemetry data, and methods to write/read raw HID packets.
+- [registry.go](registry.go): Central registry definition for supported ATK devices and match logic.
+- [protocol.go](protocol.go): Constants and payload builders (e.g., checksum finalization).
+- [protocol_test.go](protocol_test.go): Verification of protocol payload checksum building logic.
+- [cmd/atk-tool/main.go](cmd/atk-tool/main.go): The entry point for the CLI tool (built using Cobra).
+- [go.mod](go.mod): Go module definition (requires Go 1.26.3+ and `go-hid`).
 
 ---
 
@@ -38,11 +38,11 @@ The project structure is minimal and structured logically:
 
 ### 1. Initialization and Cleanup
 Before performing any operations on the HID subsystem, the underlying C library must be initialized:
-- Call [Init](file:///home/mechsoull/Projects/atk-tool/atk.go#L7) to setup.
-- Call [Exit](file:///home/mechsoull/Projects/atk-tool/atk.go#L13) to clean up resources upon program termination.
+- Call [Init](atk.go#L7) to setup.
+- Call [Exit](atk.go#L13) to clean up resources upon program termination.
 
 ### 2. Device Registration & Matching
-All supported peripherals are declared using the [DeviceDefinition](file:///home/mechsoull/Projects/atk-tool/registry.go#L4) struct in [registry.go](file:///home/mechsoull/Projects/atk-tool/registry.go):
+All supported peripherals are declared using the [DeviceDefinition](registry.go#L4) struct in [registry.go](registry.go):
 ```go
 type DeviceDefinition struct {
 	Name       string   `json:"name"`
@@ -53,18 +53,18 @@ type DeviceDefinition struct {
 }
 ```
 - **Matching Criteria:** For a scanned USB device to be matched, its `VendorID` and `ProductID` must match a definition, and the device's current HID `UsagePage` must match one of the allowed usage pages in `UsagePages` (typically `0xFF02` or `0xFF04` for raw manufacturer interface communications).
-- **Extensibility:** You can register custom devices at runtime using [RegisterDevice](file:///home/mechsoull/Projects/atk-tool/registry.go#L62) or add them natively to the `defaultRegistry` slice.
+- **Extensibility:** You can register custom devices at runtime using [RegisterDevice](registry.go#L62) or add them natively to the `defaultRegistry` slice.
 
 ### 3. Enumeration & Discovery
-Calling [Enumerate](file:///home/mechsoull/Projects/atk-tool/discovery.go#L10) will:
+Calling [Enumerate](discovery.go#L10) will:
 1. Iterate over the registered device definitions.
 2. Search matching USB HID nodes on the system.
 3. De-duplicate identical paths to avoid redundant query handles.
-4. Return a slice of pointers to [DeviceInfo](file:///home/mechsoull/Projects/atk-tool/device.go#L17) structs.
+4. Return a slice of pointers to [DeviceInfo](device.go#L17) structs.
 
 ### 4. Connection & Telemetry Query
-- Use [Open](file:///home/mechsoull/Projects/atk-tool/discovery.go#L50) to initialize a [Device](file:///home/mechsoull/Projects/atk-tool/device.go#L30) with an active connection handle.
-- Call [QueryBattery](file:///home/mechsoull/Projects/atk-tool/device.go#L50) to write a request packet to the mouse, wait for its response, and parse it into a [BatteryInfo](file:///home/mechsoull/Projects/atk-tool/device.go#L11) struct.
+- Use [Open](discovery.go#L50) to initialize a [Device](device.go#L30) with an active connection handle.
+- Call [QueryBattery](device.go#L50) to write a request packet to the mouse, wait for its response, and parse it into a [BatteryInfo](device.go#L11) struct.
 
 ---
 
@@ -73,8 +73,8 @@ Calling [Enumerate](file:///home/mechsoull/Projects/atk-tool/discovery.go#L10) w
 Communication uses a 16-byte raw payload frame, prepended with a 1-byte Report ID.
 
 ### Write Payload Construction
-A 16-byte command payload is generated via [FinalizePayload](file:///home/mechsoull/Projects/atk-tool/protocol.go#L17):
-1. **Opcode (Byte 0):** Specifies the command. For battery queries, this is `0x04` ([CmdQueryBattery](file:///home/mechsoull/Projects/atk-tool/protocol.go#L11)).
+A 16-byte command payload is generated via [FinalizePayload](protocol.go#L17):
+1. **Opcode (Byte 0):** Specifies the command. For battery queries, this is `0x04` ([CmdQueryBattery](protocol.go#L11)).
 2. **Body (Bytes 1–14):** Arbitrary data bytes, padded with zeros if empty.
 3. **Checksum (Byte 15):** The final byte acts as a checksum. It is computed as:
    $$\text{Checksum} = 0\text{x}4\text{D} - \sum_{i=0}^{14} \text{Payload}[i]$$
