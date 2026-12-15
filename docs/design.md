@@ -36,13 +36,13 @@ Support for devices is defined as data-driven specifications rather than hardcod
 ### 3. Enumeration & Deduplication
 The [Enumerate()](file:///home/mechsoull/Projects/atk-tool/discovery.go#L10) function scans the host system:
 - It iterates through registered device definitions and queries the OS.
-- Because USB devices can expose multiple virtual interface paths for the same hardware device, the scanning logic tracks `seenPaths` to ensure each unique physical/logical interface path is returned exactly once.
+- Because USB devices can expose multiple virtual interface paths for the same hardware device, the scanning logic tracks `seenPaths` to ensure each unique interface path is returned exactly once. Paths are not merged into logical devices: a device that exposes several matching nodes (e.g. `0xFF02` and `0xFF04`) is listed once per node.
 
 ### 4. CLI Fallback Query Logic
 When retrieving battery/voltage/charging status without a target path:
 - The CLI lists all matching ATK devices.
 - It iterates through candidates, attempting to [Open()](file:///home/mechsoull/Projects/atk-tool/discovery.go#L50) and [QueryBattery()](file:///home/mechsoull/Projects/atk-tool/device.go#L50).
-- If one candidate fails (e.g., disconnected or busy), it gracefully logs the error internally, closes the handle, and proceeds to the next candidate to find an active connection.
+- If one candidate fails (e.g., disconnected or busy), it closes the handle and proceeds to the next candidate to find an active connection. Only the last error is kept; earlier failures are not logged. If every candidate fails, that last error is reported.
 
 ---
 
