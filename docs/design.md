@@ -41,7 +41,7 @@ The [Enumerate()](../discovery.go#L10) function scans the host system:
 ### 4. CLI Fallback Query Logic
 When retrieving battery/voltage/charging status without a target path:
 - The CLI lists all matching ATK devices.
-- It iterates through candidates, attempting to [Open()](../discovery.go#L50) and [QueryBattery()](../device.go#L50).
+- It iterates through candidates, attempting to [Open()](../discovery.go#L50) and [QueryBattery()](../device.go#L51).
 - If one candidate fails (e.g., disconnected or busy), it closes the handle and proceeds to the next candidate to find an active connection. Only the last error is kept; earlier failures are not logged. If every candidate fails, that last error is reported.
 
 ---

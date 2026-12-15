@@ -60,11 +60,11 @@ Calling [Enumerate](discovery.go#L10) will:
 1. Iterate over the registered device definitions.
 2. Search matching USB HID nodes on the system.
 3. De-duplicate identical paths to avoid redundant query handles.
-4. Return a slice of pointers to [DeviceInfo](device.go#L17) structs.
+4. Return a slice of pointers to [DeviceInfo](device.go#L18) structs.
 
 ### 4. Connection & Telemetry Query
-- Use [Open](discovery.go#L50) to initialize a [Device](device.go#L30) with an active connection handle.
-- Call [QueryBattery](device.go#L50) to write a request packet to the mouse, wait for its response, and parse it into a [BatteryInfo](device.go#L11) struct.
+- Use [Open](discovery.go#L50) to initialize a [Device](device.go#L31) with an active connection handle.
+- Call [QueryBattery](device.go#L51) to write a request packet to the mouse, wait for its response, and parse it into a [BatteryInfo](device.go#L11) struct.
 
 ---
 
