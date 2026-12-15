@@ -24,24 +24,24 @@ graph TD
 
 ### 1. HID Initialization Lifecycle
 The underlying dependency `go-hid` binds to the C `hidapi` library. To prevent memory leaks and unreleased device handles:
-- The library does not auto-initialize. It exposes [Init()](file:///home/mechsoull/Projects/atk-tool/atk.go#L7) and [Exit()](file:///home/mechsoull/Projects/atk-tool/atk.go#L13) wrappers.
-- The CLI enforces this lifecycle globally using Cobra's `PersistentPreRunE` and `PersistentPostRun` hooks in [main.go](file:///home/mechsoull/Projects/atk-tool/cmd/atk-tool/main.go).
+- The library does not auto-initialize. It exposes [Init()](../atk.go#L7) and [Exit()](../atk.go#L13) wrappers.
+- The CLI enforces this lifecycle globally using Cobra's `PersistentPreRunE` and `PersistentPostRun` hooks in [main.go](../cmd/atk-tool/main.go).
 
 ### 2. Device Registry & Runtime Expansion
 Support for devices is defined as data-driven specifications rather than hardcoded logic.
-- **Definition Structure**: A [DeviceDefinition](file:///home/mechsoull/Projects/atk-tool/registry.go#L4) specifies a device's identifying Vendor ID, Product ID, raw Usage Pages, and its communications Report ID.
+- **Definition Structure**: A [DeviceDefinition](../registry.go#L4) specifies a device's identifying Vendor ID, Product ID, raw Usage Pages, and its communications Report ID.
 - **Matching & Filtering**: The USB subsystem may expose multiple HID nodes (e.g. keyboard endpoints, mouse endpoints, manufacturer-specific endpoints) for a single physical device. The matching logic ensures we only open interfaces matching target `UsagePages` (typically `0xFF02` or `0xFF04` for raw vendor transfers).
-- **Extensibility**: Consuming programs can call [RegisterDevice()](file:///home/mechsoull/Projects/atk-tool/registry.go#L62) at runtime to append custom models without modifying the core library code.
+- **Extensibility**: Consuming programs can call [RegisterDevice()](../registry.go#L62) at runtime to append custom models without modifying the core library code.
 
 ### 3. Enumeration & Deduplication
-The [Enumerate()](file:///home/mechsoull/Projects/atk-tool/discovery.go#L10) function scans the host system:
+The [Enumerate()](../discovery.go#L10) function scans the host system:
 - It iterates through registered device definitions and queries the OS.
 - Because USB devices can expose multiple virtual interface paths for the same hardware device, the scanning logic tracks `seenPaths` to ensure each unique interface path is returned exactly once. Paths are not merged into logical devices: a device that exposes several matching nodes (e.g. `0xFF02` and `0xFF04`) is listed once per node.
 
 ### 4. CLI Fallback Query Logic
 When retrieving battery/voltage/charging status without a target path:
 - The CLI lists all matching ATK devices.
-- It iterates through candidates, attempting to [Open()](file:///home/mechsoull/Projects/atk-tool/discovery.go#L50) and [QueryBattery()](file:///home/mechsoull/Projects/atk-tool/device.go#L50).
+- It iterates through candidates, attempting to [Open()](../discovery.go#L50) and [QueryBattery()](../device.go#L50).
 - If one candidate fails (e.g., disconnected or busy), it closes the handle and proceeds to the next candidate to find an active connection. Only the last error is kept; earlier failures are not logged. If every candidate fails, that last error is reported.
 
 ---

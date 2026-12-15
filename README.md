@@ -227,7 +227,7 @@ Adding support for new models is straightforward. You can either register them a
 
 ### 1. Adding Native Support (For Forks)
 
-If you have forked the repository and wish to add support natively for all CLI and library users, you can add your device definition directly to the `defaultRegistry` slice in [registry.go](file:///home/mechsoull/Projects/atk-tool/registry.go):
+If you have forked the repository and wish to add support natively for all CLI and library users, you can add your device definition directly to the `defaultRegistry` slice in [registry.go](registry.go):
 
 ```go
 var defaultRegistry = []DeviceDefinition{
