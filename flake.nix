@@ -12,6 +12,7 @@
         "x86_64-linux"
         "aarch64-linux"
       ];
+      version = "0.2.0";
       forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
       nixpkgsFor = forAllSystems (system: import nixpkgs { inherit system; });
     in
@@ -19,12 +20,17 @@
       packages = forAllSystems (system: {
         default = nixpkgsFor.${system}.buildGoModule {
           pname = "atk-tool";
-          version = "0.2.0";
+          inherit version;
           src = ./.;
           vendorHash = "sha256-Imyr7hUSD3Zec0SzPw7DBN65S3feCeddmhlySoeIG0Q=";
           nativeBuildInputs = [ nixpkgsFor.${system}.pkg-config ];
           buildInputs = [ nixpkgsFor.${system}.udev ];
           subPackages = [ "cmd/atk-tool" ];
+          ldflags = [
+            "-s"
+            "-w"
+            "-X main.version=v${version}"
+          ];
         };
       });
 
